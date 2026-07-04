@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A1 English Reader</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap');
+  :root {
+    --sky:#3B82F6;--sky-light:#EFF6FF;--sky-dark:#1D4ED8;
+    --green:#10B981;--green-light:#ECFDF5;
+    --yellow:#F59E0B;--yellow-light:#FFFBEB;
+    --red:#EF4444;--red-light:#FEF2F2;
+    --purple:#8B5CF6;--purple-light:#F5F3FF;
+    --orange:#F97316;--orange-light:#FFF7ED;
+    --gray-50:#F9FAFB;--gray-100:#F3F4F6;--gray-200:#E5E7EB;
+    --gray-400:#9CA3AF;--gray-600:#4B5563;--gray-800:#1F2937;
+    --white:#FFFFFF;--radius:16px;--shadow:0 4px 24px rgba(0,0,0,0.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Nunito',sans-serif;background:linear-gradient(135deg,#EFF6FF 0%,#F5F3FF 100%);min-height:100vh;color:var(--gray-800)}
+  header{background:var(--white);border-bottom:2px solid var(--gray-200);padding:14px 24px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
+  .logo{width:40px;height:40px;background:linear-gradient(135deg,var(--sky),var(--purple));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px}
+  header h1{font-size:1.3rem;font-weight:800}
+  .badge{background:var(--sky-light);color:var(--sky-dark);font-weight:700;font-size:.75rem;padding:4px 10px;border-radius:20px;border:1.5px solid var(--sky)}
+  .header-wa{margin-left:auto;display:inline-flex;align-items:center;gap:6px;background:#25D366;color:#fff;border:none;border-radius:50px;padding:8px 16px;font-size:.82rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;text-decoration:none;white-space:nowrap}
+  .header-wa:hover{background:#128C7E}
+  main{max-width:860px;margin:0 auto;padding:28px 20px}
+  .section-title{font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--gray-400);margin-bottom:12px}
+
+  /* Story grid */
+  .story-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-bottom:28px}
+  .story-card{background:var(--white);border:2px solid var(--gray-200);border-radius:var(--radius);padding:16px;cursor:pointer;transition:all .2s;text-align:center}
+  .story-card:hover{border-color:var(--sky);transform:translateY(-2px);box-shadow:var(--shadow)}
+  .story-card.active{border-color:var(--sky);background:var(--sky-light)}
+  .story-card .emoji{font-size:2rem;margin-bottom:8px}
+  .story-card .s-title{font-weight:700;font-size:.95rem}
+  .story-card .s-words{font-size:.75rem;color:var(--gray-400);margin-top:4px}
+
+  /* Steps */
+  .steps-bar{display:flex;gap:0;margin-bottom:20px;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+  .step-btn{flex:1;padding:13px 8px;background:var(--white);border:none;font-family:'Nunito',sans-serif;font-weight:700;font-size:.75rem;cursor:pointer;color:var(--gray-400);border-right:2px solid var(--gray-200);display:flex;flex-direction:column;align-items:center;gap:4px;transition:all .2s}
+  .step-btn:last-child{border-right:none}
+  .step-btn.active{background:var(--sky);color:var(--white)}
+  .step-btn.done{background:var(--green-light);color:var(--green)}
+  .step-btn .step-icon{font-size:1.2rem}
+  .step-btn .step-num{font-size:.6rem;opacity:.7}
+  .step-btn.locked{opacity:.35;cursor:not-allowed}
+
+  /* Panel */
+  .panel{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:24px;display:none}
+  .panel.visible{display:block}
+  .panel-header{padding:16px 20px;border-bottom:2px solid var(--gray-200);background:var(--gray-50);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .panel-header h2{font-size:1rem;font-weight:800}
+  .ph-badge{font-size:.75rem;padding:3px 10px;border-radius:20px;font-weight:700}
+
+  /* STEP 1 — LISTEN */
+  .listen-body{padding:28px 24px;text-align:center}
+  .hidden-text-box{background:var(--gray-50);border:2px dashed var(--gray-200);border-radius:12px;padding:18px 20px;margin-bottom:22px;font-size:.95rem;color:var(--gray-400);font-style:italic;text-align:center}
+  .big-play-btn{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--purple),var(--sky));color:var(--white);border:none;border-radius:50px;padding:15px 34px;font-size:1.05rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;box-shadow:0 6px 20px rgba(99,102,241,.35);transition:all .2s}
+  .big-play-btn:hover{transform:scale(1.04)}
+  .tts-controls{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+  .tts-voices{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .voice-btn{padding:6px 14px;border-radius:20px;border:2px solid var(--gray-200);background:var(--white);font-family:'Nunito',sans-serif;font-size:.8rem;font-weight:700;cursor:pointer;color:var(--gray-600);transition:all .15s}
+  .voice-btn:hover,.voice-btn.active{background:var(--purple);color:var(--white);border-color:var(--purple)}
+  .rate-row{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--gray-600)}
+  .rate-row input{width:90px;accent-color:var(--purple)}
+  .rate-val{font-family:'Space Mono',monospace;font-weight:700;color:var(--purple);min-width:32px}
+  .stop-btn{padding:8px 14px;border-radius:10px;border:2px solid var(--red);background:var(--red-light);color:var(--red);font-family:'Nunito',sans-serif;font-weight:700;cursor:pointer;font-size:.85rem}
+
+  /* Listening Qs */
+  .listen-q-section{border-top:2px solid var(--gray-200);padding:20px 24px;background:var(--gray-50)}
+  .listen-q-title{font-weight:800;font-size:.85rem;color:var(--gray-600);margin-bottom:14px;text-transform:uppercase;letter-spacing:.05em}
+  .lq-card{background:var(--white);border:2px solid var(--gray-200);border-radius:12px;padding:16px;margin-bottom:12px}
+  .lq-text{font-weight:700;font-size:1rem;margin-bottom:12px;color:var(--gray-800)}
+  .lq-options{display:flex;flex-direction:column;gap:8px}
+  .lq-option{display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid var(--gray-200);border-radius:10px;cursor:pointer;font-size:.95rem;font-family:'Nunito',sans-serif;background:var(--white);text-align:left;transition:all .15s}
+  .lq-option:hover:not(:disabled){border-color:var(--purple);background:var(--purple-light)}
+  .lq-option.correct{border-color:var(--green);background:var(--green-light);color:#065F46}
+  .lq-option.wrong{border-color:var(--red);background:var(--red-light);color:#991B1B}
+  .lq-option:disabled{cursor:default}
+  .lq-letter{width:26px;height:26px;border-radius:7px;background:var(--gray-100);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;flex-shrink:0}
+  .lq-option.correct .lq-letter{background:var(--green);color:var(--white)}
+  .lq-option.wrong .lq-letter{background:var(--red);color:var(--white)}
+  .lq-feedback{font-size:.85rem;font-weight:600;margin-top:8px;display:none}
+  .lq-feedback.show-c{display:block;color:#065F46}
+  .lq-feedback.show-w{display:block;color:#991B1B}
+  .listen-next-row{padding:16px 24px;border-top:2px solid var(--gray-200);background:var(--gray-50)}
+
+  /* STEP 2 — KARAOKE */
+  .toolbar{background:var(--gray-50);border-bottom:2px solid var(--gray-200);padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .toolbar-label{font-size:.8rem;font-weight:700;color:var(--gray-600);text-transform:uppercase;letter-spacing:.05em}
+  .speed-control{display:flex;align-items:center;gap:8px;background:var(--white);border:2px solid var(--gray-200);border-radius:10px;padding:6px 12px}
+  .speed-control input{width:90px;accent-color:var(--sky);cursor:pointer}
+  .speed-val{font-family:'Space Mono',monospace;font-size:.85rem;font-weight:700;color:var(--sky-dark);min-width:54px}
+  .progress-wrap{height:6px;background:var(--gray-200);margin:0}
+  .progress-bar{height:100%;background:linear-gradient(90deg,var(--sky),var(--purple));width:0%;transition:width .2s}
+  .karaoke-text{padding:28px;font-size:1.3rem;line-height:2.3}
+  .kw{border-radius:5px;padding:1px 2px;cursor:default;transition:background .08s,color .08s}
+  .kw.active{background:var(--sky);color:var(--white);font-weight:800;padding:2px 5px;border-radius:6px}
+  .kw.done{color:var(--gray-400)}
+  .kw.hard{color:var(--red);font-weight:700}
+  .kw.hard.active{background:var(--red);color:var(--white)}
+  .kw.medium{color:var(--orange);font-weight:600}
+  .kw.medium.active{background:var(--orange);color:var(--white)}
+  .read-counter{font-family:'Space Mono',monospace;font-size:.8rem;color:var(--gray-400);padding:8px 20px 14px;text-align:center}
+
+  /* STEP 3 — FULL TEXT */
+  .full-text{padding:28px;font-size:1.15rem;line-height:2.1}
+  .word-span{cursor:pointer;border-radius:4px;padding:1px 2px;transition:background .15s}
+  .word-span:hover{background:var(--sky-light)}
+  .word-span.hard{background:#FEE2E2;color:var(--red);font-weight:700}
+  .word-span.medium{background:var(--orange-light);color:#9A3412;font-weight:600}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;padding:12px 20px;border-top:1px solid var(--gray-200);background:var(--gray-50)}
+  .legend-item{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--gray-600)}
+  .legend-dot{width:12px;height:12px;border-radius:3px}
+
+  /* STEP 4 — RECORD */
+  .record-body{padding:28px 24px;text-align:center}
+  .record-instructions{background:var(--orange-light);border:2px solid #FED7AA;border-radius:12px;padding:14px 18px;margin-bottom:20px;font-size:.9rem;color:#7C2D12;text-align:left;line-height:1.6}
+  .record-instructions strong{display:block;margin-bottom:5px}
+  .story-preview{background:var(--gray-50);border-radius:12px;padding:18px;text-align:left;font-size:1rem;line-height:1.9;margin-bottom:20px;border:2px dashed var(--gray-200);color:var(--gray-800)}
+  .big-record-btn{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--red),var(--orange));color:var(--white);border:none;border-radius:50px;padding:15px 34px;font-size:1.05rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;box-shadow:0 6px 20px rgba(239,68,68,.35);transition:all .2s}
+  .big-record-btn:hover{transform:scale(1.04)}
+  .big-record-btn.recording{background:linear-gradient(135deg,#991B1B,#B45309);animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 6px 20px rgba(239,68,68,.35)}50%{box-shadow:0 6px 30px rgba(239,68,68,.7)}}
+  .recording-status{margin-top:12px;font-weight:700;color:var(--red);min-height:22px}
+  audio{margin-top:14px;width:100%;max-width:400px;border-radius:10px}
+
+  /* Buttons */
+  .btn{border:none;cursor:pointer;border-radius:10px;font-family:'Nunito',sans-serif;font-weight:700;transition:all .15s;display:inline-flex;align-items:center;gap:6px;padding:9px 18px;font-size:.9rem}
+  .btn-primary{background:var(--sky);color:var(--white)}
+  .btn-primary:hover{background:var(--sky-dark)}
+  .btn-secondary{background:var(--gray-100);color:var(--gray-800)}
+  .btn-secondary:hover{background:var(--gray-200)}
+  .btn-next{background:linear-gradient(135deg,var(--sky),var(--purple));color:var(--white);padding:11px 24px;font-size:1rem}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .actions-row{display:flex;gap:10px;flex-wrap:wrap;padding:16px 20px;border-top:2px solid var(--gray-200);background:var(--gray-50)}
+
+  /* STEP 5 — QUESTIONS */
+  .q-card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden}
+  .q-header{padding:14px 20px 4px;font-weight:700;font-size:.78rem;color:var(--gray-400);text-transform:uppercase;letter-spacing:.05em}
+  .q-text{padding:0 20px 14px;font-size:1.05rem;font-weight:700;color:var(--gray-800);line-height:1.5}
+  .q-options{padding:0 20px 18px;display:flex;flex-direction:column;gap:9px}
+  .q-option{display:flex;align-items:center;gap:12px;padding:11px 15px;border:2px solid var(--gray-200);border-radius:12px;cursor:pointer;transition:all .15s;font-size:.95rem;font-family:'Nunito',sans-serif;background:var(--white);text-align:left}
+  .q-option:hover:not(:disabled){border-color:var(--sky);background:var(--sky-light)}
+  .q-option.correct{border-color:var(--green);background:var(--green-light);color:#065F46}
+  .q-option.wrong{border-color:var(--red);background:var(--red-light);color:#991B1B}
+  .q-option:disabled{cursor:default}
+  .opt-letter{width:28px;height:28px;border-radius:8px;background:var(--gray-100);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;flex-shrink:0}
+  .q-option.correct .opt-letter{background:var(--green);color:var(--white)}
+  .q-option.wrong .opt-letter{background:var(--red);color:var(--white)}
+  .q-feedback{padding:0 20px 14px;font-size:.9rem;font-weight:600;display:none}
+  .q-feedback.show-correct{display:block;color:#065F46}
+  .q-feedback.show-wrong{display:block;color:#991B1B}
+
+  /* Score */
+  .score-banner{background:linear-gradient(135deg,var(--sky),var(--purple));color:var(--white);border-radius:var(--radius);padding:28px;text-align:center;margin-top:20px;display:none}
+  .score-banner.visible{display:block}
+  .score-num{font-size:3.5rem;font-weight:800}
+  .score-label{font-size:1rem;opacity:.9;margin-top:6px}
+  .score-stars{font-size:2.2rem;margin-top:10px}
+
+  /* Vocab popup */
+  .vocab-popup{position:fixed;background:var(--gray-800);color:var(--white);padding:10px 14px;border-radius:10px;font-size:.9rem;max-width:240px;pointer-events:none;z-index:1000;display:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .vocab-popup::after{content:'';position:absolute;bottom:-6px;left:16px;width:12px;height:12px;background:var(--gray-800);transform:rotate(45deg)}
+  .vp-word{font-weight:800;font-size:1rem;margin-bottom:3px}
+  .vp-def{color:#D1D5DB;line-height:1.4}
+
+  /* ACCURACY REPORT */
+  .acc-title{font-weight:800;font-size:1.1rem;color:var(--gray-800);margin-bottom:16px}
+  .acc-score-row{display:flex;align-items:center;gap:20px;margin-bottom:16px;flex-wrap:wrap}
+  .acc-score-circle{width:100px;height:100px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:1.6rem;color:var(--white);flex-shrink:0}
+  .acc-score-circle.great{background:linear-gradient(135deg,var(--green),#059669)}
+  .acc-score-circle.good{background:linear-gradient(135deg,var(--sky),var(--sky-dark))}
+  .acc-score-circle.ok{background:linear-gradient(135deg,var(--yellow),#D97706)}
+  .acc-score-circle.low{background:linear-gradient(135deg,var(--red),#B91C1C)}
+  .acc-score-label{font-size:.7rem;font-weight:700;opacity:.85;margin-top:2px}
+  .acc-stats{display:flex;flex-direction:column;gap:8px}
+  .acc-stat{font-size:.95rem;color:var(--gray-600)}
+  .acc-stat strong{color:var(--gray-800)}
+  .acc-legend{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .acc-pill{font-size:.78rem;font-weight:700;padding:4px 10px;border-radius:20px}
+  .correct-pill{background:var(--green-light);color:#065F46}
+  .wrong-pill{background:var(--red-light);color:#991B1B}
+  .extra-pill{background:var(--yellow-light);color:#92400E}
+  .acc-text-box{background:var(--gray-50);border:2px solid var(--gray-200);border-radius:12px;padding:18px 20px;font-size:1.1rem;line-height:2.2;margin-bottom:14px}
+  .acc-w{border-radius:4px;padding:1px 4px;margin:0 1px}
+  .acc-w.correct{background:var(--green-light);color:#065F46;font-weight:700}
+  .acc-w.wrong{background:var(--red-light);color:#991B1B;font-weight:700;text-decoration:line-through}
+  .acc-w.missing{background:var(--red-light);color:#991B1B;font-weight:700;border:2px dashed #FCA5A5}
+  .acc-w.extra{background:var(--yellow-light);color:#92400E;font-size:.85em}
+  .acc-tip{background:var(--sky-light);border:2px solid #BFDBFE;border-radius:10px;padding:12px 16px;font-size:.9rem;color:var(--sky-dark);font-weight:600;line-height:1.5}
+
+  @media(max-width:600px){.story-grid{grid-template-columns:repeat(2,1fr)}.steps-bar{flex-wrap:wrap}.step-btn{min-width:calc(50% - 1px)}.karaoke-text{font-size:1.1rem}}
+
+  .wa-btn{display:inline-flex;align-items:center;gap:8px;background:#25D366;color:#fff;border:none;border-radius:50px;padding:12px 28px;font-size:.95rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;margin-top:4px;text-decoration:none;transition:all .2s}
+  .wa-btn:hover{background:#128C7E;transform:scale(1.03)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">📖</div>
+  <h1>A1 English Reader</h1>
+  <span class="badge">Level A1</span>
+  <a class="header-wa" id="headerWaBtn" href="#" target="_blank" style="display:none">📲 Send Results</a>
+</header>
+<div class="vocab-popup" id="vocabPopup"><div class="vp-word" id="vpWord"></div><div class="vp-def" id="vpDef"></div></div>
+
+<main>
+  <div style="background:#fff;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,0.08);padding:18px 22px;margin-bottom:22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+    <label style="font-weight:700;font-size:.9rem;color:#4B5563;white-space:nowrap">👤 Student Name:</label>
+    <input type="text" id="studentName" placeholder="Enter your name here..." style="flex:1;min-width:180px;padding:9px 14px;border:2px solid #E5E7EB;border-radius:10px;font-family:Nunito,sans-serif;font-size:.95rem;outline:none"/>
+  </div>
+  <p class="section-title">A1 — Beginner — Choose a story</p>
+  <div class="story-grid" id="storyGrid"></div>
+
+  <!-- STEPS BAR -->
+  <div class="steps-bar" id="stepsBar" style="display:none">
+    <button class="step-btn locked" id="stepBtn1" onclick="goStep(1)"><span class="step-icon">🔊</span><span>Listen</span><span class="step-num">STEP 1</span></button>
+    <button class="step-btn locked" id="stepBtn2" onclick="goStep(2)"><span class="step-icon">⚡</span><span>Read Along</span><span class="step-num">STEP 2</span></button>
+    <button class="step-btn locked" id="stepBtn3" onclick="goStep(3)"><span class="step-icon">📄</span><span>Full Text</span><span class="step-num">STEP 3</span></button>
+    <button class="step-btn locked" id="stepBtn4" onclick="goStep(4)"><span class="step-icon">🎙️</span><span>Record</span><span class="step-num">STEP 4</span></button>
+    <button class="step-btn locked" id="stepBtn5" onclick="goStep(5)"><span class="step-icon">📝</span><span>Questions</span><span class="step-num">STEP 5</span></button>
+  </div>
+
+  <!-- STEP 1: LISTEN -->
+  <div class="panel" id="panel1">
+    <div class="panel-header">
+      <span style="font-size:1.4rem">🔊</span>
+      <h2>Step 1 — Listen to the story</h2>
+      <span class="ph-badge" style="background:var(--purple-light);color:var(--purple)">Listen first — text is hidden</span>
+    </div>
+    <div class="listen-body">
+      <div class="hidden-text-box">🙈 The text is hidden — just listen carefully!</div>
+      <button class="big-play-btn" id="listenPlayBtn" onclick="speakStory()">▶ Play Story</button>
+      <div class="tts-controls">
+        <div class="tts-voices" id="ttsVoices"></div>
+        <div class="rate-row">
+          <span>Speed</span>
+          <input type="range" id="ttsRateSlider" min="0.5" max="1.2" step="0.1" value="0.8" oninput="updateTtsRate()">
+          <span class="rate-val" id="ttsRateVal">0.8×</span>
+        </div>
+        <button class="stop-btn" onclick="stopSpeech()">■ Stop</button>
+      </div>
+    </div>
+    <!-- Listening comprehension questions -->
+    <div class="listen-q-section" id="listenQSection" style="display:none">
+      <div class="listen-q-title">🎧 Listening Comprehension — Answer before you read!</div>
+      <div id="listenQContainer"></div>
+      <div id="listenQDone" style="display:none;margin-top:4px"></div>
+    </div>
+    <div class="listen-next-row">
+      <button class="btn btn-next" id="listenNextBtn" onclick="revealListenQs()" disabled style="opacity:.4;cursor:not-allowed">🔒 Listen to the story first</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: READ ALONG (KARAOKE) -->
+  <div class="panel" id="panel2">
+    <div class="panel-header">
+      <span style="font-size:1.4rem">⚡</span>
+      <h2>Step 2 — Read Along</h2>
+      <span class="ph-badge" style="background:var(--sky-light);color:var(--sky-dark)">Text highlighted as it plays</span>
+    </div>
+    <div class="toolbar">
+      <span class="toolbar-label">Speed</span>
+      <div class="speed-control">
+        <span>🐢</span>
+        <input type="range" id="wpmSlider" min="0.5" max="1.0" step="0.05" value="0.75" oninput="updateReadSpeed()">
+        <span>🐇</span>
+        <span class="speed-val" id="wpmVal">0.75×</span>
+      </div>
+      <button class="btn btn-primary" id="readPlayBtn" onclick="startKaraoke()">▶ Play</button>
+      <button class="btn btn-secondary" onclick="stopKaraoke()">■ Stop</button>
+      <button class="btn btn-secondary" onclick="resetKaraoke()">↺ Reset</button>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="readProgressBar"></div></div>
+    <div class="karaoke-text" id="karaokeText"></div>
+    <div class="read-counter" id="readCounter"></div>
+    <div class="actions-row">
+      <button class="btn btn-next" id="step2NextBtn" onclick="nextStep(2)" disabled style="opacity:.4;cursor:not-allowed">🔒 Play the audio first</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: FULL TEXT -->
+  <div class="panel" id="panel3">
+    <div class="panel-header">
+      <span style="font-size:1.4rem">📄</span>
+      <h2>Step 3 — Read the Full Text</h2>
+      <span class="ph-badge" style="background:var(--yellow-light);color:#92400E">Click highlighted words for meaning</span>
+    </div>
+    <div class="full-text" id="fullText"></div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#FEE2E2"></div>Difficult word — click to see meaning</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#FFF7ED"></div>New word — hover to see meaning</div>
+    </div>
+    <div class="actions-row">
+      <button class="btn btn-next" onclick="nextStep(3)">Next — Record Yourself ➜</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: RECORD -->
+  <div class="panel" id="panel4">
+    <div class="panel-header">
+      <span style="font-size:1.4rem">🎙️</span>
+      <h2>Step 4 — Read & Record</h2>
+      <span class="ph-badge" style="background:var(--red-light);color:var(--red)">Reading accuracy evaluation</span>
+    </div>
+    <div class="record-body">
+      <div class="record-instructions">
+        <strong>📋 How to do this step:</strong>
+        Read the story out loud clearly. Press <b>Start Recording</b>, read every word, then press <b>Stop</b>. You will get an accuracy report!
+      </div>
+      <div class="story-preview" id="recordText"></div>
+      <button class="big-record-btn" id="recordBtn" onclick="toggleRecord()">🎙️ Start Recording</button>
+      <div class="recording-status" id="recordStatus"></div>
+      <audio id="recordingPlayback" controls style="display:none"></audio>
+
+      <!-- ACCURACY REPORT -->
+      <div id="accuracyReport" style="display:none;margin-top:28px;text-align:left">
+        <div class="acc-title">📊 Reading Accuracy Report</div>
+        <div class="acc-score-row">
+          <div class="acc-score-circle" id="accCircle"></div>
+          <div class="acc-stats" id="accStats"></div>
+        </div>
+        <div class="acc-legend">
+          <span class="acc-pill correct-pill">✓ Correct</span>
+          <span class="acc-pill wrong-pill">✗ Missed / Wrong</span>
+          <span class="acc-pill extra-pill">+ Extra word</span>
+        </div>
+        <div class="acc-text-box" id="accTextBox"></div>
+        <div class="acc-tip" id="accTip"></div>
+        <button class="btn btn-secondary" style="margin-top:12px" onclick="resetRecording()">🔄 Try Again</button>
+      </div>
+
+      <div style="margin-top:24px">
+        <button class="btn btn-next" id="step4NextBtn" onclick="nextStep(4)" disabled style="opacity:.4;cursor:not-allowed">🔒 Record yourself first</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 5: QUESTIONS -->
+  <div class="panel" id="panel5">
+    <div class="panel-header">
+      <span style="font-size:1.4rem">📝</span>
+      <h2>Step 5 — Comprehension Questions</h2>
+      <span class="ph-badge" style="background:var(--green-light);color:var(--green)">Test your understanding</span>
+    </div>
+    <div style="padding:20px">
+      <div id="questionsContainer"></div>
+      <div class="score-banner" id="scoreBanner">
+        <div class="score-num" id="scoreNum"></div>
+        <div class="score-label" id="scoreLabel"></div>
+        <div class="score-stars" id="scoreStars"></div>
+        <div style="margin-top:16px"><a class="wa-btn" id="waBtn" href="#" target="_blank">📲 Send Results to Teacher</a></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+// ── STORIES ───────────────────────────────────────────────────────
+const STORIES = [
+  {
+    id:1,emoji:"🐕",title:"My Dog",words:"54 words",
+    text:"My name is Tom. I have a dog. His name is Rex. Rex is big and brown. He likes to run in the park. Every morning, I take Rex for a walk. He is happy. He jumps and runs. Rex is my best friend. I love my dog very much.",
+    hardWords:{park:"a large outdoor area with grass and trees where people go to relax or play",jumps:"moves quickly up into the air with both feet leaving the ground",morning:"the early part of the day, from sunrise until noon"},
+    mediumWords:{happy:"feeling pleasure and not sad",friend:"a person or animal you like and enjoy spending time with",love:"to care about someone very deeply"},
+    listenQs:[
+      {q:"What animal does the boy have?",options:["A cat","A dog","A bird","A fish"],answer:1},
+      {q:"Where do they go every morning?",options:["To the shop","To school","To the park","To the beach"],answer:2},
+      {q:"How does the boy feel about his dog?",options:["He is scared","He does not care","He loves him","He is angry"],answer:2}
+    ],
+    questions:[
+      {q:"What is the dog's name?",options:["Max","Rex","Bob","Sam"],answer:1},
+      {q:"What color is the dog?",options:["Black","White","Brown","Yellow"],answer:2},
+      {q:"Where does Tom take Rex every morning?",options:["To the school","To the park","To the shop","To the beach"],answer:1},
+      {q:"How does Tom feel about Rex?",options:["He is scared","He does not like Rex","He loves Rex very much","He wants a different dog"],answer:2},
+      {q:"What does Rex do in the park?",options:["He sleeps","He eats","He jumps and runs","He swims"],answer:2}
+    ]
+  },
+  {
+    id:2,emoji:"🍎",title:"At the Market",words:"62 words",
+    text:"Sara goes to the market every Saturday. She buys apples, bread, and milk. The apples are red and sweet. The bread is fresh and warm. The milk is cold. Sara puts everything in her bag. She pays the man at the shop. He smiles and says thank you. Sara walks home. She is happy.",
+    hardWords:{market:"a place where people buy and sell food and other goods",fresh:"made or picked recently, not old or stored for a long time",pays:"gives money to someone in exchange for something"},
+    mediumWords:{buys:"gets something by giving money for it",sweet:"having a taste like sugar or honey",smiles:"shows happiness by turning up the corners of your mouth"},
+    listenQs:[
+      {q:"What does Sara buy at the market?",options:["Eggs, milk, and juice","Apples, bread, and milk","Bread, cheese, and water","Fruit, tea, and sugar"],answer:1},
+      {q:"When does Sara go to the market?",options:["Every Friday","Every Sunday","Every Saturday","Every Monday"],answer:2},
+      {q:"How does Sara get home?",options:["By bus","By car","She walks","She runs"],answer:2}
+    ],
+    questions:[
+      {q:"When does Sara go to the market?",options:["Every Sunday","Every Friday","Every Saturday","Every Monday"],answer:2},
+      {q:"What does Sara buy?",options:["Apples, juice, and bread","Apples, bread, and milk","Milk, eggs, and cheese","Bread, water, and fruit"],answer:1},
+      {q:"What are the apples like?",options:["Green and sour","Yellow and soft","Red and sweet","Big and hard"],answer:2},
+      {q:"What does the man at the shop do?",options:["He shouts","He smiles and says thank you","He walks away","He counts the apples"],answer:1},
+      {q:"How does Sara go home?",options:["By bus","By car","She runs","She walks"],answer:3}
+    ]
+  },
+  {
+    id:3,emoji:"🏫",title:"My School",words:"58 words",
+    text:"My school is big. It has twenty classrooms. I go to school at seven in the morning. My teacher is kind and helpful. Her name is Miss Layla. We study English, Maths, and Science. I like English class the most. My friends are funny and nice. We eat lunch together. School is fun.",
+    hardWords:{classrooms:"rooms inside a school building where students sit and learn from a teacher",science:"the study of the natural world including plants, animals, the human body, and space",together:"with each other at the same time and in the same place"},
+    mediumWords:{helpful:"willing and able to give help to others",funny:"making people laugh or smile",study:"to spend time learning about a subject"},
+    listenQs:[
+      {q:"What time does the student go to school?",options:["Six o'clock","Seven o'clock","Eight o'clock","Nine o'clock"],answer:1},
+      {q:"What is the teacher's name?",options:["Miss Sara","Miss Nora","Miss Layla","Miss Hana"],answer:2},
+      {q:"Which subject does the student like most?",options:["Maths","Science","Art","English"],answer:3}
+    ],
+    questions:[
+      {q:"How many classrooms does the school have?",options:["Ten","Fifteen","Twenty","Thirty"],answer:2},
+      {q:"What time does the student go to school?",options:["Six in the morning","Seven in the morning","Eight in the morning","Nine in the morning"],answer:1},
+      {q:"What is the teacher's name?",options:["Miss Sara","Miss Layla","Miss Nora","Miss Hana"],answer:1},
+      {q:"Which subject does the student like most?",options:["Maths","Science","English","Art"],answer:2},
+      {q:"What do the friends do together?",options:["They sleep","They eat lunch","They play football","They watch TV"],answer:1}
+    ]
+  },
+  {
+    id:4,emoji:"🌧️",title:"A Rainy Day",words:"60 words",
+    text:"Today is a rainy day. The sky is grey. It is cold outside. Mia stays at home. She reads a book near the window. She drinks hot chocolate. It tastes very good. Her cat sits next to her. The cat sleeps. Mia is warm and comfortable. She loves rainy days. Rain is beautiful.",
+    hardWords:{comfortable:"feeling physically relaxed with no pain or difficulty, often warm and at ease",beautiful:"very pleasing to see, hear, or experience",chocolate:"a sweet drink or food made from cacao beans, usually dark brown"},
+    mediumWords:{rainy:"weather with a lot of rain falling from the sky",window:"a glass opening in a wall that lets in light and allows you to see outside",tastes:"the flavour that food or drink gives you in your mouth"},
+    listenQs:[
+      {q:"Where does Mia stay?",options:["At school","At the market","At home","At a friend's house"],answer:2},
+      {q:"What does Mia drink?",options:["Hot tea","Cold water","Orange juice","Hot chocolate"],answer:3},
+      {q:"How does Mia feel about rainy days?",options:["She hates them","She loves them","She is scared","She is bored"],answer:1}
+    ],
+    questions:[
+      {q:"What is the weather like?",options:["Sunny","Windy","Rainy","Snowy"],answer:2},
+      {q:"What does Mia do at home?",options:["She watches TV","She reads a book","She cooks food","She plays a game"],answer:1},
+      {q:"What does Mia drink?",options:["Cold water","Hot tea","Hot chocolate","Orange juice"],answer:2},
+      {q:"Where does the cat sit?",options:["On the bed","Next to Mia","On the table","Near the door"],answer:1},
+      {q:"How does Mia feel about rainy days?",options:["She hates them","She is scared of them","She loves them","She is bored by them"],answer:2}
+    ]
+  },
+  {
+    id:5,emoji:"👨‍👩‍👧",title:"My Family",words:"65 words",
+    text:"I have a small family. There are four people. My father works in a hospital. He is a doctor. My mother cooks at home. She makes delicious food. My sister is eight years old. She likes to draw and paint. I am twelve years old. I like to read books. We eat dinner together every night. We love our family.",
+    hardWords:{hospital:"a large building where sick or injured people receive medical treatment",doctor:"a person qualified to treat people who are ill or injured",delicious:"having a very pleasant taste; extremely good to eat"},
+    mediumWords:{father:"your male parent, the man who raised you",paint:"to make a picture using colours on paper or a surface",dinner:"the main meal of the day, usually eaten in the evening"},
+    listenQs:[
+      {q:"How many people are in the family?",options:["Three","Four","Five","Six"],answer:1},
+      {q:"Where does the father work?",options:["In a school","In a hospital","In a shop","In an office"],answer:1},
+      {q:"What does the student like to do?",options:["Draw and paint","Play football","Read books","Cook food"],answer:2}
+    ],
+    questions:[
+      {q:"How many people are in the family?",options:["Three","Four","Five","Six"],answer:1},
+      {q:"Where does the father work?",options:["In a school","In a shop","In a hospital","In an office"],answer:2},
+      {q:"What does the mother do at home?",options:["She reads","She paints","She cooks","She sleeps"],answer:2},
+      {q:"How old is the sister?",options:["Six years old","Eight years old","Ten years old","Twelve years old"],answer:1},
+      {q:"What does the student like to do?",options:["Draw and paint","Play football","Read books","Cook food"],answer:2}
+    ]
+  },
+  {
+    id:6,emoji:"🌅",title:"Morning Routine",words:"60 words",
+    text:"Ali wakes up at six o'clock every day. He brushes his teeth. Then he takes a shower. He puts on clean clothes. His mother makes breakfast. They eat eggs and bread. Ali drinks orange juice. He puts his books in his bag. He says goodbye to his family. He walks to school. He is never late.",
+    hardWords:{shower:"standing under flowing warm water to wash your whole body",goodbye:"a word said when leaving someone or when someone else is leaving",routine:"a set of actions done regularly in the same order every day"},
+    mediumWords:{brushes:"cleans something by moving a brush across it repeatedly",breakfast:"the first meal of the day, eaten in the morning",late:"arriving after the expected or scheduled time"},
+    listenQs:[
+      {q:"What time does Ali wake up?",options:["Five o'clock","Six o'clock","Seven o'clock","Eight o'clock"],answer:1},
+      {q:"What does Ali eat for breakfast?",options:["Rice and chicken","Cereal and milk","Eggs and bread","Fruit and yogurt"],answer:2},
+      {q:"How does Ali go to school?",options:["By bus","By car","He walks","He runs"],answer:2}
+    ],
+    questions:[
+      {q:"What time does Ali wake up?",options:["Five o'clock","Six o'clock","Seven o'clock","Eight o'clock"],answer:1},
+      {q:"What does Ali do after taking a shower?",options:["He eats breakfast","He puts on clean clothes","He brushes his teeth","He packs his bag"],answer:1},
+      {q:"What does Ali eat for breakfast?",options:["Rice and chicken","Eggs and bread","Fruit and yogurt","Cereal and milk"],answer:1},
+      {q:"What does Ali drink?",options:["Milk","Water","Tea","Orange juice"],answer:3},
+      {q:"How does Ali go to school?",options:["By bus","By car","He walks","He runs"],answer:2}
+    ]
+  }
+];
+
+// ── STATE ─────────────────────────────────────────────────────────
+let story=null;
+let ttsVoiceList=[], selVoice=null, ttsRate=0.8;
+let answered={}, score=0;
+let currentStep=1, unlockedStep=1;
+let mediaRecorder=null, audioChunks=[], isRecording=false;
+let readRate=0.75;
+let karaokeUtt=null, kwSpans=[], karaokeRunning=false;
+let listenAnswered={};
+
+// ── VOICE NAMES ───────────────────────────────────────────────────
+const VOICE_LABELS = [
+  {label:'🧔 Omar',  pref:['male','man','david','mark','daniel','alex','fred','tom','guy','james','bob']},
+  {label:'👦 Sami',  pref:['male','man','david','mark','daniel','alex','fred','tom','guy','james','bob']},
+  {label:'👩 Maha',  pref:['female','woman','samantha','karen','victoria','susan','kate','zira','alice','moira']},
+  {label:'👧 Amera', pref:['female','woman','samantha','karen','victoria','susan','kate','zira','alice','moira']},
+];
+let voiceSlots=[null,null,null,null]; // mapped actual voices
+
+// ── INIT ──────────────────────────────────────────────────────────
+function init(){
+  const grid=document.getElementById('storyGrid');
+  STORIES.forEach(s=>{
+    const c=document.createElement('div');
+    c.className='story-card';c.id='card-'+s.id;
+    c.innerHTML=`<div class="emoji">${s.emoji}</div><div class="s-title">${s.title}</div><div class="s-words">${s.words}</div>`;
+    c.onclick=()=>selectStory(s);
+    grid.appendChild(c);
+  });
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged=loadVoices;
+}
+
+function loadVoices(){
+  const all=window.speechSynthesis.getVoices().filter(v=>v.lang.startsWith('en'));
+  if(!all.length) return;
+  ttsVoiceList=all;
+
+  // Sort voices into male / female buckets heuristically
+  const female=all.filter(v=>{
+    const n=v.name.toLowerCase();
+    return ['samantha','karen','victoria','susan','kate','zira','alice','moira','fiona','allison','ava','emma','olivia','nicky','sandy','tessa','woman','female'].some(k=>n.includes(k));
+  });
+  const male=all.filter(v=>!female.includes(v));
+
+  // Assign slots: Omar=male[0], Sami=male[1], Maha=female[0], Amera=female[1]
+  voiceSlots[0]=male[0]||all[0];
+  voiceSlots[1]=male[1]||male[0]||all[0];
+  voiceSlots[2]=female[0]||all[0];
+  voiceSlots[3]=female[1]||female[0]||all[0];
+  if(!selVoice) selVoice=voiceSlots[0];
+
+  const ct=document.getElementById('ttsVoices');ct.innerHTML='';
+  VOICE_LABELS.forEach((vl,i)=>{
+    const b=document.createElement('button');
+    b.className='voice-btn'+(i===0?' active':'');
+    b.textContent=vl.label;
+    b.onclick=()=>{
+      selVoice=voiceSlots[i];
+      document.querySelectorAll('.voice-btn').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+    };
+    ct.appendChild(b);
+  });
+}
+
+// ── SELECT STORY ──────────────────────────────────────────────────
+function selectStory(s){
+  story=s;
+  stopSpeech(); stopKaraoke();
+  answered={}; score=0; listenAnswered={};
+  document.querySelectorAll('.story-card').forEach(c=>c.classList.remove('active'));
+  document.getElementById('card-'+s.id).classList.add('active');
+  document.getElementById('stepsBar').style.display='flex';
+  document.getElementById('recordText').textContent=s.text;
+  document.getElementById('listenQSection').style.display='none';
+  // Reset all locked buttons
+  const lnb=document.getElementById('listenNextBtn');
+  lnb.disabled=true; lnb.style.opacity='.4'; lnb.style.cursor='not-allowed'; lnb.textContent='🔒 Listen to the story first'; lnb.onclick=revealListenQs;
+  const s2b=document.getElementById('step2NextBtn');
+  if(s2b){s2b.disabled=true;s2b.style.opacity='.4';s2b.style.cursor='not-allowed';s2b.textContent='🔒 Play the audio first';}
+  const s4b=document.getElementById('step4NextBtn');
+  if(s4b){s4b.disabled=true;s4b.style.opacity='.4';s4b.style.cursor='not-allowed';s4b.textContent='🔒 Record yourself first';}
+  buildFullText(s);
+  buildQuestions(s);
+  buildKaraoke(s);
+  document.getElementById('recordBtn').className='big-record-btn';
+  document.getElementById('recordBtn').textContent='🎙️ Start Recording';
+  document.getElementById('recordStatus').textContent='';
+  document.getElementById('recordingPlayback').style.display='none';
+  document.getElementById('scoreBanner').classList.remove('visible');
+  unlockedStep=1; goStep(1);
+}
+
+// ── STEPS ─────────────────────────────────────────────────────────
+function goStep(n){
+  if(n>unlockedStep) return;
+  currentStep=n;
+  [1,2,3,4,5].forEach(i=>{
+    const btn=document.getElementById('stepBtn'+i);
+    const panel=document.getElementById('panel'+i);
+    panel.classList.remove('visible');
+    btn.classList.remove('active','done','locked');
+    if(i<n) btn.classList.add('done');
+    else if(i===n) btn.classList.add('active');
+    else btn.classList.add('locked');
+  });
+  document.getElementById('panel'+n).classList.add('visible');
+  document.getElementById('panel'+n).scrollIntoView({behavior:'smooth',block:'start'});
+}
+function nextStep(from){
+  stopSpeech(); stopKaraoke();
+  const next=from+1;
+  if(next>unlockedStep) unlockedStep=next;
+  goStep(next);
+}
+
+// ── LISTEN ────────────────────────────────────────────────────────
+function speakStory(){
+  if(!story) return;
+  stopSpeech();
+  const utt=new SpeechSynthesisUtterance(story.text);
+  if(selVoice) utt.voice=selVoice;
+  utt.rate=ttsRate;
+  utt.onend=()=>{
+    // Unlock next button and show listening questions
+    const nextBtn=document.getElementById('listenNextBtn');
+    nextBtn.disabled=false; nextBtn.style.opacity='1'; nextBtn.style.cursor='pointer';
+    nextBtn.textContent='Check my understanding ➜';
+    document.getElementById('listenQSection').style.display='block';
+    buildListenQs(story);
+    document.getElementById('listenQSection').scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  window.speechSynthesis.speak(utt);
+}
+function stopSpeech(){ window.speechSynthesis.cancel(); }
+function updateTtsRate(){
+  ttsRate=parseFloat(document.getElementById('ttsRateSlider').value);
+  document.getElementById('ttsRateVal').textContent=ttsRate.toFixed(1)+'×';
+}
+
+// ── LISTENING QUESTIONS ───────────────────────────────────────────
+function buildListenQs(s){
+  const ct=document.getElementById('listenQContainer'); ct.innerHTML='';
+  listenAnswered={};
+  s.listenQs.forEach((q,qi)=>{
+    const card=document.createElement('div'); card.className='lq-card';
+    const letters=['A','B','C','D'];
+    const opts=q.options.map((opt,oi)=>`
+      <button class="lq-option" id="lqopt-${qi}-${oi}" onclick="answerLQ(${qi},${oi})">
+        <span class="lq-letter">${letters[oi]}</span>${opt}
+      </button>`).join('');
+    card.innerHTML=`<div class="lq-text">Q${qi+1}: ${q.q}</div><div class="lq-options" id="lqopts-${qi}">${opts}</div><div class="lq-feedback" id="lqfb-${qi}"></div>`;
+    ct.appendChild(card);
+  });
+}
+function revealListenQs(){
+  if(!story) return;
+  document.getElementById('listenQSection').style.display='block';
+  buildListenQs(story);
+  document.getElementById('listenQSection').scrollIntoView({behavior:'smooth',block:'start'});
+  document.getElementById('listenNextBtn').textContent='I answered — Next: Read Along ➜';
+  document.getElementById('listenNextBtn').onclick=()=>nextStep(1);
+}
+function answerLQ(qi,si){
+  if(listenAnswered[qi]!==undefined) return;
+  const q=story.listenQs[qi]; const correct=q.answer;
+  listenAnswered[qi]=si;
+  document.querySelectorAll(`#lqopts-${qi} .lq-option`).forEach(b=>b.disabled=true);
+  const opts=document.querySelectorAll(`#lqopts-${qi} .lq-option`);
+  const fb=document.getElementById('lqfb-'+qi);
+  if(si===correct){
+    opts[si].classList.add('correct'); opts[si].querySelector('.lq-letter').textContent='✓';
+    fb.className='lq-feedback show-c'; fb.textContent='✅ Correct!';
+  } else {
+    opts[si].classList.add('wrong'); opts[si].querySelector('.lq-letter').textContent='✗';
+    opts[correct].classList.add('correct'); opts[correct].querySelector('.lq-letter').textContent='✓';
+    fb.className='lq-feedback show-w'; fb.textContent=`❌ The answer is: ${q.options[correct]}`;
+  }
+  // Update next button once all answered
+  if(Object.keys(listenAnswered).length===story.listenQs.length){
+    document.getElementById('listenNextBtn').textContent='I answered — Next: Read Along ➜';
+    document.getElementById('listenNextBtn').onclick=()=>nextStep(1);
+  }
+}
+
+// ── KARAOKE (TTS boundary sync) ───────────────────────────────────
+function buildKaraoke(s){
+  const ct=document.getElementById('karaokeText'); ct.innerHTML=''; kwSpans=[];
+  const hk=Object.keys(s.hardWords).map(w=>w.toLowerCase());
+  const mk=Object.keys(s.mediumWords).map(w=>w.toLowerCase());
+  s.text.split(/(\s+)/).forEach(tok=>{
+    if(/^\s+$/.test(tok)){ ct.appendChild(document.createTextNode(tok)); return; }
+    const clean=tok.replace(/[^a-zA-Z]/g,'').toLowerCase();
+    const span=document.createElement('span');
+    span.className='kw';
+    if(hk.includes(clean)) span.classList.add('hard');
+    else if(mk.includes(clean)) span.classList.add('medium');
+    span.textContent=tok;
+    ct.appendChild(span);
+    kwSpans.push({span, clean});
+  });
+  document.getElementById('readProgressBar').style.width='0%';
+  document.getElementById('readCounter').textContent='';
+}
+
+function startKaraoke(){
+  if(!story) return;
+  stopKaraoke();
+  karaokeUtt=new SpeechSynthesisUtterance(story.text);
+  if(selVoice) karaokeUtt.voice=selVoice;
+  karaokeUtt.rate=readRate;
+
+  // Reset highlights
+  kwSpans.forEach(({span})=>span.classList.remove('active','done'));
+  document.getElementById('readProgressBar').style.width='0%';
+  document.getElementById('readCounter').textContent='';
+  document.getElementById('readPlayBtn').textContent='⏸ Playing…';
+  document.getElementById('readPlayBtn').disabled=true;
+  karaokeRunning=true;
+
+  // Use word boundary events to sync highlight
+  let wordNum=0;
+  karaokeUtt.onboundary=function(e){
+    if(e.name!=='word') return;
+    // Find the word at this char index
+    const charIdx=e.charIndex;
+    const textSoFar=story.text.substring(0,charIdx+e.charLength||charIdx+1);
+    // Count non-space tokens up to this point
+    const tokens=story.text.substring(0,charIdx).split(/\s+/).filter(t=>t.length>0);
+    const idx=tokens.length;
+    // Unhighlight previous, highlight current
+    kwSpans.forEach(({span},i)=>{
+      span.classList.remove('active');
+      if(i<idx) span.classList.add('done');
+    });
+    if(idx<kwSpans.length){
+      kwSpans[idx].span.classList.add('active');
+      kwSpans[idx].span.classList.remove('done');
+      kwSpans[idx].span.scrollIntoView({behavior:'smooth',block:'nearest'});
+    }
+    document.getElementById('readProgressBar').style.width=((idx+1)/kwSpans.length*100)+'%';
+    document.getElementById('readCounter').textContent=`Word ${idx+1} of ${kwSpans.length}`;
+  };
+  karaokeUtt.onend=()=>{
+    karaokeRunning=false;
+    kwSpans.forEach(({span})=>{ span.classList.remove('active'); span.classList.add('done'); });
+    document.getElementById('readProgressBar').style.width='100%';
+    document.getElementById('readCounter').textContent='✅ Done! Click Next below.';
+    document.getElementById('readPlayBtn').textContent='▶ Play Again';
+    document.getElementById('readPlayBtn').disabled=false;
+    document.getElementById('readPlayBtn').onclick=startKaraoke;
+    // Unlock step 2 next button
+    const s2btn=document.getElementById('step2NextBtn');
+    if(s2btn){ s2btn.disabled=false; s2btn.style.opacity='1'; s2btn.style.cursor='pointer'; s2btn.textContent='Next — Read Full Text ➜'; }
+  };
+  karaokeUtt.onerror=()=>{
+    karaokeRunning=false;
+    document.getElementById('readPlayBtn').textContent='▶ Play';
+    document.getElementById('readPlayBtn').disabled=false;
+  };
+  window.speechSynthesis.speak(karaokeUtt);
+}
+
+function stopKaraoke(){
+  window.speechSynthesis.cancel();
+  karaokeRunning=false;
+  document.getElementById('readPlayBtn').textContent='▶ Play';
+  document.getElementById('readPlayBtn').disabled=false;
+  document.getElementById('readPlayBtn').onclick=startKaraoke;
+}
+function resetKaraoke(){
+  stopKaraoke();
+  kwSpans.forEach(({span})=>span.classList.remove('active','done'));
+  document.getElementById('readProgressBar').style.width='0%';
+  document.getElementById('readCounter').textContent='';
+}
+function updateReadSpeed(){
+  readRate=parseFloat(document.getElementById('wpmSlider').value);
+  document.getElementById('wpmVal').textContent=readRate.toFixed(2)+'×';
+}
+
+// ── FULL TEXT ─────────────────────────────────────────────────────
+function buildFullText(s){
+  const ct=document.getElementById('fullText'); ct.innerHTML='';
+  const hk=Object.keys(s.hardWords).map(w=>w.toLowerCase());
+  const mk=Object.keys(s.mediumWords).map(w=>w.toLowerCase());
+  s.text.split(/(\s+)/).forEach(tok=>{
+    if(/^\s+$/.test(tok)){ ct.appendChild(document.createTextNode(tok)); return; }
+    const clean=tok.replace(/[^a-zA-Z]/g,'').toLowerCase();
+    const span=document.createElement('span');
+    span.className='word-span'; span.textContent=tok;
+    if(hk.includes(clean)){
+      span.classList.add('hard');
+      span.addEventListener('mouseenter',e=>showVocab(e,clean,s.hardWords[clean]));
+      span.addEventListener('mouseleave',hideVocab);
+      span.addEventListener('click',e=>showVocab(e,clean,s.hardWords[clean]));
+    } else if(mk.includes(clean)){
+      span.classList.add('medium');
+      span.addEventListener('mouseenter',e=>showVocab(e,clean,s.mediumWords[clean]));
+      span.addEventListener('mouseleave',hideVocab);
+    }
+    ct.appendChild(span);
+  });
+}
+function showVocab(e,word,def){
+  const p=document.getElementById('vocabPopup');
+  document.getElementById('vpWord').textContent=word;
+  document.getElementById('vpDef').textContent=def;
+  p.style.display='block';
+  p.style.left=(e.clientX+10)+'px'; p.style.top=(e.clientY-80)+'px';
+}
+function hideVocab(){ document.getElementById('vocabPopup').style.display='none'; }
+document.addEventListener('mousemove',e=>{
+  const p=document.getElementById('vocabPopup');
+  if(p.style.display==='block'){ p.style.left=(e.clientX+10)+'px'; p.style.top=(e.clientY-80)+'px'; }
+});
+
+// ── RECORD + SPEECH RECOGNITION ───────────────────────────────────
+let recognizer=null;
+let recognizedWords=[];
+
+async function toggleRecord(){
+  if(!isRecording){
+    document.getElementById('accuracyReport').style.display='none';
+    recognizedWords=[];
+    try{
+      // Audio recording
+      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      audioChunks=[];
+      mediaRecorder=new MediaRecorder(stream);
+      mediaRecorder.ondataavailable=e=>audioChunks.push(e.data);
+      mediaRecorder.onstop=()=>{
+        const blob=new Blob(audioChunks,{type:'audio/webm'});
+        const url=URL.createObjectURL(blob);
+        const audio=document.getElementById('recordingPlayback');
+        audio.src=url; audio.style.display='block';
+        stream.getTracks().forEach(t=>t.stop());
+        // Show accuracy after audio is saved
+        showAccuracyReport(recognizedWords);
+      };
+      mediaRecorder.start();
+
+      // Speech recognition alongside
+      const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+      if(SR){
+        recognizer=new SR();
+        recognizer.lang='en-US';
+        recognizer.continuous=true;
+        recognizer.interimResults=false;
+        recognizer.onresult=e=>{
+          for(let i=e.resultIndex;i<e.results.length;i++){
+            if(e.results[i].isFinal){
+              const t=e.results[i][0].transcript.trim();
+              recognizedWords.push(...t.toLowerCase().replace(/[^a-z\s]/g,'').split(/\s+/).filter(Boolean));
+            }
+          }
+        };
+        recognizer.onerror=()=>{};
+        recognizer.start();
+      }
+
+      isRecording=true;
+      document.getElementById('recordBtn').textContent='⏹ Stop Recording';
+      document.getElementById('recordBtn').classList.add('recording');
+      document.getElementById('recordStatus').textContent='🔴 Recording… read every word clearly!';
+    } catch(err){
+      document.getElementById('recordStatus').textContent='⚠️ Microphone not available. Please allow microphone access.';
+    }
+  } else {
+    isRecording=false;
+    document.getElementById('recordBtn').textContent='🎙️ Record Again';
+    document.getElementById('recordBtn').classList.remove('recording');
+    document.getElementById('recordStatus').textContent='🔄 Processing your reading…';
+    // Stop recognizer first, wait for final results, then stop audio
+    if(recognizer){
+      recognizer.onend=()=>{
+        recognizer=null;
+        mediaRecorder.stop();
+        const s4btn=document.getElementById('step4NextBtn');
+        if(s4btn){ s4btn.disabled=false; s4btn.style.opacity='1'; s4btn.style.cursor='pointer'; s4btn.textContent='Next — Answer Questions ➜'; }
+      };
+      try{ recognizer.stop(); }catch(e){ recognizer=null; mediaRecorder.stop(); const s4btn=document.getElementById('step4NextBtn'); if(s4btn){s4btn.disabled=false;s4btn.style.opacity='1';s4btn.style.cursor='pointer';s4btn.textContent='Next — Answer Questions ➜';} }
+    } else {
+      mediaRecorder.stop();
+      const s4btn=document.getElementById('step4NextBtn');
+      if(s4btn){ s4btn.disabled=false; s4btn.style.opacity='1'; s4btn.style.cursor='pointer'; s4btn.textContent='Next — Answer Questions ➜'; }
+    }
+  }
+}
+
+function resetRecording(){
+  document.getElementById('accuracyReport').style.display='none';
+  document.getElementById('recordingPlayback').style.display='none';
+  document.getElementById('recordStatus').textContent='';
+  document.getElementById('recordBtn').textContent='🎙️ Start Recording';
+  document.getElementById('recordBtn').className='big-record-btn';
+  recognizedWords=[];
+}
+
+// ── ACCURACY EVALUATION ───────────────────────────────────────────
+function showAccuracyReport(spokenWords){
+  if(!story) return;
+  // Clean the original text into word array
+  const original=story.text.toLowerCase().replace(/[^a-z\s]/g,' ').split(/\s+/).filter(Boolean);
+
+  // Align using greedy matching (handles skips and insertions)
+  const result=alignWords(original, spokenWords);
+
+  const correct=result.filter(r=>r.type==='correct').length;
+  const total=original.length;
+  const pct=Math.round(correct/total*100);
+
+  // Score circle class
+  const cls=pct>=90?'great':pct>=75?'good':pct>=55?'ok':'low';
+  const label=pct>=90?'Excellent!':pct>=75?'Good job!':pct>=55?'Keep trying!':'Needs practice';
+
+  document.getElementById('accCircle').className='acc-score-circle '+cls;
+  document.getElementById('accCircle').innerHTML=`${pct}%<div class="acc-score-label">${label}</div>`;
+
+  const wrong=result.filter(r=>r.type==='wrong'||r.type==='missing').length;
+  const extra=result.filter(r=>r.type==='extra').length;
+  document.getElementById('accStats').innerHTML=`
+    <div class="acc-stat">✅ Correct words: <strong>${correct} / ${total}</strong></div>
+    <div class="acc-stat">❌ Missed / wrong: <strong>${wrong}</strong></div>
+    ${extra?`<div class="acc-stat">➕ Extra words said: <strong>${extra}</strong></div>`:''}
+  `;
+
+  // Build word-by-word highlighted text
+  const box=document.getElementById('accTextBox');
+  box.innerHTML='';
+  result.forEach(r=>{
+    if(r.type==='extra') return; // don't show extras inline with original
+    const sp=document.createElement('span');
+    sp.className='acc-w '+r.type;
+    if(r.type==='missing'){
+      sp.textContent=r.original;
+      sp.title='You skipped this word';
+    } else if(r.type==='wrong'){
+      sp.textContent=r.original;
+      sp.title=`You said: "${r.spoken}"`;
+    } else {
+      sp.textContent=r.original;
+    }
+    box.appendChild(sp);
+    box.appendChild(document.createTextNode(' '));
+  });
+
+  // Tip
+  const missedList=result.filter(r=>r.type==='wrong'||r.type==='missing').map(r=>r.original);
+  const tipEl=document.getElementById('accTip');
+  if(pct===100){
+    tipEl.textContent='🌟 Perfect reading! Every word was correct!';
+  } else if(missedList.length>0){
+    const top=missedList.slice(0,5).join(', ');
+    tipEl.textContent=`💡 Practice these words: ${top}. Go back to Step 2 and listen again!`;
+  } else {
+    tipEl.textContent='💡 Try reading more slowly and clearly. Every word counts!';
+  }
+
+  document.getElementById('accuracyReport').style.display='block';
+  document.getElementById('accuracyReport').scrollIntoView({behavior:'smooth',block:'start'});
+  document.getElementById('recordStatus').textContent='';
+}
+
+function alignWords(original, spoken){
+  // Dynamic programming alignment (like diff)
+  const n=original.length, m=spoken.length;
+  // dp[i][j] = max matches using original[0..i-1] and spoken[0..j-1]
+  const dp=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=1;i<=n;i++){
+    for(let j=1;j<=m;j++){
+      if(original[i-1]===spoken[j-1]) dp[i][j]=dp[i-1][j-1]+1;
+      else dp[i][j]=Math.max(dp[i-1][j],dp[i][j-1]);
+    }
+  }
+  // Trace back
+  const result=[];
+  let i=n,j=m;
+  const ops=[];
+  while(i>0||j>0){
+    if(i>0&&j>0&&original[i-1]===spoken[j-1]){
+      ops.push({type:'correct',original:original[i-1],spoken:spoken[j-1]});
+      i--;j--;
+    } else if(j>0&&(i===0||dp[i][j-1]>=dp[i-1][j])){
+      ops.push({type:'extra',spoken:spoken[j-1]});
+      j--;
+    } else {
+      // Check if spoken word is close (one char off) → wrong, else missing
+      const spokenHere=j>0?spoken[j-1]:null;
+      const orig=original[i-1];
+      if(spokenHere&&isSimilar(orig,spokenHere)){
+        ops.push({type:'wrong',original:orig,spoken:spokenHere});
+        i--;j--;
+      } else {
+        ops.push({type:'missing',original:orig});
+        i--;
+      }
+    }
+  }
+  return ops.reverse();
+}
+
+function isSimilar(a,b){
+  if(!a||!b) return false;
+  if(Math.abs(a.length-b.length)>2) return false;
+  // Levenshtein distance <= 2
+  const m=a.length,n=b.length;
+  const d=Array.from({length:m+1},(_,i)=>Array.from({length:n+1},(_,j)=>i===0?j:j===0?i:0));
+  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++)
+    d[i][j]=a[i-1]===b[j-1]?d[i-1][j-1]:1+Math.min(d[i-1][j],d[i][j-1],d[i-1][j-1]);
+  return d[m][n]<=2;
+}
+
+// ── QUESTIONS ─────────────────────────────────────────────────────
+function buildQuestions(s){
+  const ct=document.getElementById('questionsContainer'); ct.innerHTML='';
+  s.questions.forEach((q,qi)=>{
+    const card=document.createElement('div'); card.className='q-card';
+    const letters=['A','B','C','D'];
+    const opts=q.options.map((opt,oi)=>`
+      <button class="q-option" id="opt-${qi}-${oi}" onclick="answerQ(${qi},${oi})">
+        <span class="opt-letter">${letters[oi]}</span>${opt}
+      </button>`).join('');
+    card.innerHTML=`<div class="q-header">Question ${qi+1}</div><div class="q-text">${q.q}</div><div class="q-options" id="qopts-${qi}">${opts}</div><div class="q-feedback" id="qfb-${qi}"></div>`;
+    ct.appendChild(card);
+  });
+}
+function answerQ(qi,si){
+  if(answered[qi]!==undefined) return;
+  const q=story.questions[qi]; const correct=q.answer;
+  answered[qi]=si;
+  document.querySelectorAll(`#qopts-${qi} .q-option`).forEach(b=>b.disabled=true);
+  const opts=document.querySelectorAll(`#qopts-${qi} .q-option`);
+  const fb=document.getElementById('qfb-'+qi);
+  if(si===correct){
+    opts[si].classList.add('correct'); opts[si].querySelector('.opt-letter').textContent='✓';
+    fb.className='q-feedback show-correct'; fb.textContent='✅ Correct! Well done!'; score++;
+  } else {
+    opts[si].classList.add('wrong'); opts[si].querySelector('.opt-letter').textContent='✗';
+    opts[correct].classList.add('correct'); opts[correct].querySelector('.opt-letter').textContent='✓';
+    fb.className='q-feedback show-wrong'; fb.textContent=`❌ The correct answer is: ${q.options[correct]}`;
+  }
+  if(Object.keys(answered).length===story.questions.length) setTimeout(showScore,600);
+}
+function showScore(){
+  const total=story.questions.length, pct=Math.round(score/total*100);
+  const b=document.getElementById('scoreBanner');
+  document.getElementById('scoreNum').textContent=`${score} / ${total}`;
+  document.getElementById('scoreLabel').textContent=pct>=80?'Excellent work! 🎉':pct>=60?'Good job! Keep practising.':'Keep reading and try again!';
+  document.getElementById('scoreStars').textContent=pct>=80?'⭐⭐⭐':pct>=60?'⭐⭐':'⭐';
+  const name=document.getElementById('studentName')?document.getElementById('studentName').value.trim()||'Student':'Student';
+  const listenScore=Object.values(listenAnswered).filter((ans,i)=>ans===story.listenQs[i]?.answer).length;
+  const listenTotal=story.listenQs.length;
+  const acc=typeof accuracyPct!=='undefined'?accuracyPct:0;
+  const missed=story.questions.map((q,i)=>answered[i]!==q.answer?'• '+q.q.substring(0,45):null).filter(Boolean);
+  let msg='📖 *English Reader Report*\n';
+  msg+='👤 Student: *'+name+'*\n';
+  msg+='📚 Level: *A1 — Beginner* | Story: *'+story.title+'*\n\n';
+  msg+='🎧 Listening score: *'+listenScore+'/'+listenTotal+'*\n';
+  msg+='🎙️ Reading accuracy: *'+(acc>0?acc+'%':'Not recorded')+'*\n';
+  msg+='📝 Comprehension: *'+score+'/'+total+'* ('+pct+'%)\n';
+  if(missed.length>0) msg+='\n❌ Missed:\n'+missed.join('\n');
+  msg+='\n\n_Sent from English Reader App_';
+  const waUrl='https://wa.me/966552896000?text='+encodeURIComponent(msg);
+  const waBtn=document.getElementById('waBtn');
+  const hwaBtn=document.getElementById('headerWaBtn');
+  if(waBtn) waBtn.href=waUrl;
+  if(hwaBtn){ hwaBtn.href=waUrl; hwaBtn.style.display='inline-flex'; }
+  b.classList.add('visible'); b.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+init();
+</script>
+</body>
+</html>
